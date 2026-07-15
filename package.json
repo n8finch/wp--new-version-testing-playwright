@@ -4,10 +4,14 @@
   "main": "index.js",
   "scripts": {
     "test": "npx playwright test",
+    "test:frontend": "npx playwright test --project=frontend",
+    "test:admin": "npx playwright test --project=admin",
+    "test:smoke": "npx playwright test --project=frontend tests/frontend/smoke.spec.ts",
     "test:headed": "npx playwright test --headed",
     "test:debug": "npx playwright test --debug",
-    "test:report": "npx playwright show-report",
-    "login": "npx playwright test tests/setupLogin.ts"
+    "test:ui": "npx playwright test --ui",
+    "test:report": "npx playwright show-report playwright-report",
+    "login": "npx playwright test --project=setup"
   },
   "keywords": [],
   "author": "",
