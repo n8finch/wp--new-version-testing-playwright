@@ -5,4 +5,11 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-/playwright/.auth/
+
+# Auth state and secrets
+.env
+.auth/
+storageState.json
+
+# Generated content inventory
+.content-inventory.json
