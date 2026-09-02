@@ -27,6 +27,10 @@ export const CONSOLE_ERROR_ALLOWLIST: RegExp[] = [
   /google-analytics\.com/i,
   /googletagmanager\.com/i,
 
+  // Tableau (viz.wisc.edu) requests per-session tempfile layout images that 404 by design
+  // while the viz initialises — uw-embed-blocks Tableau embeds on /embed-block/
+  /viz\.wisc\.edu/i,
+
   // Self-signed TLS cert errors that bubble into console on subframe loads
   /net::ERR_CERT/i,
 ];
@@ -48,9 +52,13 @@ export function collectConsoleErrors(page: Page): string[] {
   });
 
   page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      errors.push(`[console.error] ${msg.text()}`);
-    }
+    if (msg.type() !== 'error') return;
+
+    // Resource-load failures ("Failed to load resource: ... 404") carry no URL in their text,
+    // which makes them impossible to allowlist by source. Append the location so third-party
+    // failures can be targeted precisely instead of being blanket-ignored.
+    const url = msg.location()?.url;
+    errors.push(`[console.error] ${msg.text()}${url ? ` (${url})` : ''}`);
   });
 
   return errors;

@@ -1,0 +1,22 @@
+- region "story slider":
+  - text: Viewing slide 2 of 3
+  - figure:
+    - img "Olin House at dusk, covered in snow, with warm yellow light glowing from the windows."
+  - heading "Extra large story heading" [level=2]
+  - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  - link "Call to action link":
+    - /url: "#"
+  - figure:
+    - img "Olin House at dusk, covered in snow, with warm yellow light glowing from the windows."
+  - heading "Extra large story heading" [level=2]
+  - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  - link "Call to action link":
+    - /url: "#"
+  - figure:
+    - img "Olin House at dusk, covered in snow, with warm yellow light glowing from the windows."
+  - heading "Extra large story heading" [level=2]
+  - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  - link "Call to action link":
+    - /url: "#"
+  - button "go to previous slide"
+  - button "go to next slide"

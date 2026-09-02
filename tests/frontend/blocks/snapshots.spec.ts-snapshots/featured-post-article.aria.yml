@@ -1,0 +1,12 @@
+- article:
+  - figure:
+    - link "Oh Bucky!":
+      - /url: https://theme-and-core-testing.test/2026/02/06/featured-post-with-image/
+      - img "Oh Bucky!"
+  - time: /February 6, \d+/
+  - heading "Oh Bucky!" [level=2]:
+    - link "Oh Bucky!":
+      - /url: https://theme-and-core-testing.test/2026/02/06/featured-post-with-image/
+  - paragraph: Select a single post to feature anywhere on a page.
+  - link "UW Featured Post":
+    - /url: https://uwtheme.brand.wisc.edu/blocks/uw-featured-post/

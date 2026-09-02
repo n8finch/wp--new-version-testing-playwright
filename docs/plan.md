@@ -222,6 +222,35 @@ regenerate baselines blindly. Easy to add if wanted.
 
 ---
 
+## Part 5 — Full block coverage (landed)
+
+After `uw-embed-blocks` was installed, coverage went from 6 to **23 of 24 blocks**. Nine new specs:
+`story-slider`, `uw-link`, `group-of-links`, `quote`, `today-wisc`, `featured-post`, `events-list`,
+`people-listing`, `embeds`, plus `profile-details` and `event-details`. Snapshot states grew from 8
+to 22; the drift contract from 28 to 57 assertions.
+
+Corrections found while implementing — each was an assumption that probing disproved:
+
+- **`no-arrow` is never emitted as a class.** `uw-link/render.php` excludes it explicitly
+  (`if ($arrow && 'no-arrow' !== $arrow)`), so that variant is a bare wrapper selected by exclusion.
+- **`uw-people-listing` renders client-side.** The server emits an empty wrapper; a JS app mounts
+  `.people-app`. A bare `locator.count()` races hydration — auto-retrying matchers are mandatory.
+- **All seven embed providers have content.** The earlier "not installed / no fixtures" conclusion was
+  wrong twice over: six of seven render under the generic `is-provider-embed-handler` class, so a
+  class-based probe missed them. Discriminate on iframe src host.
+- **`uw-profile-details` and `uw-events` are marker blocks**, not missing coverage. Their `render.php`
+  emits only an HTML comment, which a class-based probe cannot see.
+- **`uw-quote` styles DO exist on the fixture page**, despite appearing in no pattern — the earlier
+  MCP-derived doubt was resolved by probing the live DOM.
+- **`console-errors.ts` could not target resource 404s** — their console text carries no URL. The
+  collector now appends `msg.location().url`, which made it possible to allowlist Tableau's
+  by-design session tempfile 404s precisely instead of blanket-ignoring 404s.
+
+Remaining blocker: `group-with-visibility` — needs a fixture page with a hidden group containing
+sentinel text. See README "Blocked".
+
+---
+
 ## Verification
 
 1. **Drift check in isolation** — `npx playwright test tests/frontend/selector-drift.spec.ts`.

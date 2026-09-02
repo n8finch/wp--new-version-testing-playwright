@@ -113,7 +113,7 @@ behaviour actually broke.
 
 ### Block functional tests (`tests/frontend/blocks/`)
 
-Each interactive block (accordion, tabs, hero-carousel, back-to-top) has a spec targeting a **specific fixture page** on the site (e.g. `/accordion-block/`, `/uw-tabs/`). Every spec:
+Each block has a spec targeting a **specific fixture page** on the site (e.g. `/accordion-block/`, `/uw-tabs/`). 23 of the ecosystem's 24 blocks are covered across four plugins. Every spec:
 
 - Opens with a `beforeEach` that navigates to the page and asserts the block's `[data-wp-interactive="..."]` wrapper exists, failing fast with "plugin may be deactivated" if not.
 - Imports its selectors from **`utils/selectors.ts`** — never inlines selector strings. Each entry
@@ -122,6 +122,23 @@ Each interactive block (accordion, tabs, hero-carousel, back-to-top) has a spec 
 - Tests the WordPress Interactivity API behavior: ARIA state (`aria-expanded`, `aria-selected`, `aria-current`), URL hash sync, `sessionStorage` persistence, keyboard nav, and deep-linking.
 
 **Interactivity API gotcha:** navigating to a same-origin URL that only differs by hash does not trigger a full page load, so `data-wp-init` callbacks don't re-fire. Deep-link tests first `goto('/')` (or another page) to force a genuine reload before navigating to `PAGE#hash`. Pages often have multiple instances of the same block sharing hash/tablink values — scope assertions to `.first()`.
+
+#### Three block shapes
+
+Not every block has a `render.php` emitting a `wp-block-*` wrapper. Match the test to the shape:
+
+1. **Conventional blocks** — `render.php` emits a wrapper class. Select on that. Drift-checked.
+2. **Marker blocks** (`uw-profile-details`, `uw-events`) — `render.php` emits *only* an HTML comment;
+   the plugin template renders the visible content around it. Assert the comment via `page.content()`
+   **and** the template output.
+3. **Core variations** (`uw-query-featured-post`, all `uw-embed-blocks`) — register variations of
+   `core/query` / `core/embed` plus PHP filters or oEmbed providers, so they emit **core** markup.
+   For embeds, six of seven share `is-provider-embed-handler` — discriminate on the **iframe src
+   host**, not the provider class.
+
+Only shape 1 in `uw-theme-blocks` is drift-checked: `PLUGIN_PATH` points at one plugin. Sibling-plugin
+selectors use the `dom()` helper in `utils/selectors.ts`, which omits the source literal and is
+therefore skipped by the drift check. Add per-plugin paths to `utils/plugin-source.ts` to cover them.
 
 #### Selector source of truth
 

@@ -148,11 +148,10 @@ authoring issues, and failing on them would make the suite useless as a code-reg
 
 ### Blocks
 
-The site symlinks several plugins from a shared `uw-mark/` directory. This suite's charter is
-**`uw-theme-blocks`**; the other plugins' blocks are currently only covered by the generated smoke
-pass.
+The site symlinks four plugins from a shared `uw-mark/` directory. **23 of the 24 custom blocks now
+have functional tests and snapshots.**
 
-**Coverage key:** ✅ functional tests · 🟡 smoke only · ⬜ planned · ⛔ blocked · ➖ not installed
+**Coverage key:** ✅ functional tests + snapshots · ⚠️ covered with caveats · ⛔ blocked
 
 | Plugin | Block | Fixture page | Coverage | Notes |
 |---|---|---|---|---|
@@ -162,31 +161,55 @@ pass.
 | `uw-theme-blocks` | `uw-tabbed-content-tab` | `/uw-tabs/` | ✅ | panel visibility via `hidden` |
 | `uw-theme-blocks` | `uw-hero-carousel` | `/uw-hero-carousel/` | ✅ | live region, next/prev, dots, `aria-current` |
 | `uw-theme-blocks` | `uw-back-to-top` | `/back-to-top/` | ✅ | anchor target, scroll behaviour |
-| `uw-theme-blocks` | `uw-story-slider` | `/uw-story-slider/` | ⬜ | last uncovered `data-wp-interactive` block; scroll-driven, needs flake care |
-| `uw-theme-blocks` | `uw-link` | `/uw-link/` | ⬜ | most-used block in the ecosystem — 62 instances across 21 patterns |
-| `uw-theme-blocks` | `group-of-links` | `/group-of-links/` | ⬜ | `columns` 1/2/3 all occur in real patterns |
-| `uw-theme-blocks` | `uw-quote` | `/uw-quote/` | ⬜ | pullquote vs blockquote styles; confirm both exist on the fixture |
-| `uw-theme-blocks` | `uw-query-featured-post` | `/uw-featured-post/` | ⬜ | `core/query` variation that rewrites `ul`/`li` → `div`/`article` by regex |
-| `uw-theme-blocks` | `uw-today-wisc` | `/today-wisc-edu/` | 🟡 | renders from a live `events.wisc.edu` fetch behind a 30-min transient — functional assertions would be flaky |
-| `uw-theme-blocks` | `group-with-visibility` | — | ⛔ | filter returns empty when `hidden` is set; **no existing content sets it**, so a purpose-built fixture is required |
-| `uw-people` | `uw-people-listing` | `/uw-people-listing/` + 5 colour variants | 🟡 | |
-| `uw-people` | `uw-profile-details` | `/staff/*` (3 profiles) | 🟡 | |
-| `uw-events-gutenberg` | `uw-events` | `/event/*` (6 events) | 🟡 | |
-| `uw-events-gutenberg` | `uw-events-list` | `/uw-events-list/`, `/events/` | 🟡 | archive has one extra assertion for event links |
-| `uw-embed-blocks` | `uw-arcgis-embed` | — | ➖ | plugin not symlinked into the test site |
-| `uw-embed-blocks` | `uw-box-embed` | — | ➖ | |
-| `uw-embed-blocks` | `uw-google-file-embed` | — | ➖ | |
-| `uw-embed-blocks` | `uw-kaltura-embed` | — | ➖ | |
-| `uw-embed-blocks` | `uw-qualtrics-embed` | — | ➖ | |
-| `uw-embed-blocks` | `uw-redcap-embed` | — | ➖ | |
-| `uw-embed-blocks` | `uw-tableau-embed` | — | ➖ | |
-
-**Totals:** 6 of 13 `uw-theme-blocks` blocks have functional coverage; 4 more are planned, 1 is smoke
-only and 1 is blocked on a missing fixture. All installed blocks get smoke and accessibility coverage
-via the generated per-page suite regardless of functional status.
+| `uw-theme-blocks` | `uw-story-slider` | `/uw-story-slider/` | ✅ | live region, disabled end-states, `inert` slides, control variants |
+| `uw-theme-blocks` | `uw-link` | `/uw-link/` | ✅ | all three arrow variants, href/target, text structure |
+| `uw-theme-blocks` | `group-of-links` | `/group-of-links/` | ✅ | list semantics, grid columns, `li` child wrappers |
+| `uw-theme-blocks` | `uw-quote` | `/uw-quote/` | ✅ | pullquote vs blockquote, icon rule, forced font size, citation |
+| `uw-theme-blocks` | `uw-query-featured-post` | `/uw-featured-post/` | ✅ | asserts the regex filter turned `ul`/`li` into `div`/`article` |
+| `uw-theme-blocks` | `uw-today-wisc` | `/today-wisc-edu/` | ⚠️ | renders from a live `events.wisc.edu` feed; content assertions **skip** on upstream outage rather than fail |
+| `uw-theme-blocks` | `group-with-visibility` | — | ⛔ | see [Blocked](#blocked) |
+| `uw-people` | `uw-people-listing` | `/uw-people-listing/` + 5 variants | ✅ | client-side hydration, profile links, all colour variants |
+| `uw-people` | `uw-profile-details` | `/staff/*` | ✅ | marker block — comment + template-rendered profile, image alt, mailto |
+| `uw-events-gutenberg` | `uw-events-list` | `/uw-events-list/` | ✅ | list semantics, event links, ISO `datetime`, date badge |
+| `uw-events-gutenberg` | `uw-events` | `/event/*` | ✅ | marker block — comment + event details, `time`, category footer |
+| `uw-embed-blocks` | `uw-arcgis-embed` | `/embed-block/` | ✅ | resolves to an `experience.arcgis.com` iframe |
+| `uw-embed-blocks` | `uw-box-embed` | `/embed-block/` | ✅ | `uwmadison.app.box.com` |
+| `uw-embed-blocks` | `uw-google-file-embed` | `/embed-block/` | ✅ | docs/drive/calendar `google.com` |
+| `uw-embed-blocks` | `uw-kaltura-embed` | `/embed-block/` | ✅ | dedicated provider slug, iframe title, aspect-ratio classes |
+| `uw-embed-blocks` | `uw-qualtrics-embed` | `/embed-block/` | ✅ | `uwmadison.co1.qualtrics.com` |
+| `uw-embed-blocks` | `uw-redcap-embed` | `/embed-block/` | ✅ | `redcap.wisc.edu` |
+| `uw-embed-blocks` | `uw-tableau-embed` | `/embed-block/` | ✅ | `viz.wisc.edu` |
 
 `uw-theme-to-gutenberg-converter` is also symlinked but is migration tooling and registers no
 frontend blocks.
+
+#### Two block shapes worth knowing about
+
+Not every "block" has a `render.php` with a `wp-block-*` wrapper. Two patterns need different tests:
+
+- **Marker blocks** (`uw-profile-details`, `uw-events`) — `render.php` emits *only* an HTML comment
+  (`<!-- Content from the UW Profile Details Block -->`). The visible content is rendered by the
+  plugin's template around that marker. Tests assert the comment is in page source **and** that the
+  template output rendered.
+- **Core variations** (`uw-query-featured-post`, all seven `uw-embed-blocks`) — these register
+  variations of `core/query` / `core/embed` plus server-side filters or oEmbed providers. They emit
+  **core** markup, so tests target that. Note that six of the seven embed providers share the
+  generic `is-provider-embed-handler` class, so the reliable discriminator is the **iframe src host**,
+  not the provider class.
+
+#### Blocked
+
+**`group-with-visibility`** — one block remains untestable. Its filter
+(`filters-and-actions.php:10`) returns an empty string when a `core/group` has `hidden: true`, so
+the only observable behaviour is *absence*. Asserting absence proves nothing unless the content is
+known, and **no page or pattern on the site currently sets `hidden: true`** (verified against all 51
+patterns in the UW Theme MCP knowledge base).
+
+*To unblock:* a fixture page containing two `core/group` blocks with unique sentinel text —
+one visible, one with the visibility toggle set to hidden. For example a page `/group-visibility/`
+where a visible group contains the text `VISIBLE-GROUP-SENTINEL` and a hidden group contains
+`HIDDEN-GROUP-SENTINEL`. The test then asserts the first string is present and the second is not,
+which fails loudly if the filter ever stops working.
 
 ### UW Theme 2.0 features
 

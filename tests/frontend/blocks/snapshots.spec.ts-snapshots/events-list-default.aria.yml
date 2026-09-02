@@ -1,0 +1,35 @@
+- list:
+  - listitem:
+    - text: Sep 8
+    - link "WiscWeb In Person Office Hours – September":
+      - /url: https://theme-and-core-testing.test/event/wiscweb-in-person-office-hours/
+    - paragraph:
+      - time: /September 8, \d+ @ \d+:\d+ am – \d+:\d+ pm/
+      - link "In-Person Office Hours":
+        - /url: https://wiscweb.wisc.edu/office-hours/#in-person
+  - listitem:
+    - text: Oct 6
+    - link "WiscWeb In Person Office Hours – October":
+      - /url: https://theme-and-core-testing.test/event/wiscweb-in-person-office-hours-october/
+    - paragraph:
+      - time: /October 6, \d+ @ \d+:\d+ am – \d+:\d+ pm/
+      - link "In-Person Office Hours":
+        - /url: https://wiscweb.wisc.edu/office-hours/#in-person
+  - listitem:
+    - text: /Nov \d+/
+    - link "WiscWeb In Person Office Hours – November":
+      - /url: https://theme-and-core-testing.test/event/wiscweb-in-person-office-hours-november/
+    - paragraph:
+      - time: /November \d+, \d+ @ \d+:\d+ am – \d+:\d+ pm/
+      - link "In-Person Office Hours":
+        - /url: https://wiscweb.wisc.edu/office-hours/#in-person
+  - listitem:
+    - text: /Apr \d+/
+    - link "WiscWeb Lunch and Learn – April":
+      - /url: https://theme-and-core-testing.test/event/wiscweb-lunch-and-learn-april/
+    - paragraph:
+      - time: /April \d+, \d+ @ \d+:\d+ pm – 1:\d+ pm/
+      - link "WiscWeb Lunch and Learn":
+        - /url: https://wiscweb.wisc.edu/lunch-and-learn/
+- link "More events":
+  - /url: https://theme-and-core-testing.test/events/

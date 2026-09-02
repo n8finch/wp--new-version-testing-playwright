@@ -1,0 +1,5 @@
+- paragraph:
+  - text: Virtual
+  - time: /April \d+, \d+ @ \d+:\d+ pm - 1:\d+ pm/
+  - link "WiscWeb Lunch and Learn":
+    - /url: https://wiscweb.wisc.edu/lunch-and-learn/

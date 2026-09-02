@@ -1,0 +1,13 @@
+- list:
+  - listitem:
+    - link "UW Group of Links":
+      - /url: https://uwtheme.brand.wisc.edu/blocks/uw-group-of-links/
+  - listitem:
+    - link "WiscWeb WordPress Service":
+      - /url: https://wiscweb.wisc.edu/
+  - listitem:
+    - link "WiscWeb KnowledgeBase":
+      - /url: https://kb.wisc.edu/wiscweb/
+  - listitem:
+    - link "Doit Help Desk KnowledgeBase":
+      - /url: https://kb.wisc.edu/helpdesk/

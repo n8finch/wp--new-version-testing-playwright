@@ -1,0 +1,24 @@
+- img "Matt Goins"
+- heading "Matt Goins" [level=3]:
+  - link "Matt Goins":
+    - /url: https://theme-and-core-testing.test/staff/goins-matt/
+- paragraph: Client Engagement Specialist
+- paragraph: he/him/his
+- paragraph:
+  - link "matt.goins@wisc.edu":
+    - /url: mailto:matt.goins@wisc.edu
+- img "Jenna Klinner"
+- heading "Jenna Klinner" [level=3]:
+  - link "Jenna Klinner":
+    - /url: https://theme-and-core-testing.test/staff/klinner-jenna/
+- paragraph: Service Coordinator + Support
+- paragraph: she/her/hers
+- paragraph:
+  - link "jenna.klinner@wisc.edu":
+    - /url: mailto:jenna.klinner@wisc.edu
+- img "Jose Valdez"
+- heading "Jose Valdez" [level=3]:
+  - link "Jose Valdez":
+    - /url: https://theme-and-core-testing.test/staff/valdez-jose/
+- paragraph: Help Desk Liaison + Support (Part-Time)
+- paragraph: he/him/his
