@@ -113,7 +113,7 @@ behaviour actually broke.
 
 ### Block functional tests (`tests/frontend/blocks/`)
 
-Each block has a spec targeting a **specific fixture page** on the site (e.g. `/accordion-block/`, `/uw-tabs/`). 23 of the ecosystem's 24 blocks are covered across four plugins. Every spec:
+Each block has a spec targeting a **specific fixture page** on the site (e.g. `/accordion-block/`, `/uw-tabs/`). Every in-scope block is covered across four plugins — 23 of 24. The exception is `group-with-visibility`, a deprecated one-way compat shim that migrates legacy content to WordPress Core's native Hide blocks feature; it is **deliberately not tested**, not blocked. Every spec:
 
 - Opens with a `beforeEach` that navigates to the page and asserts the block's `[data-wp-interactive="..."]` wrapper exists, failing fast with "plugin may be deactivated" if not.
 - Imports its selectors from **`utils/selectors.ts`** — never inlines selector strings. Each entry

@@ -148,10 +148,10 @@ authoring issues, and failing on them would make the suite useless as a code-reg
 
 ### Blocks
 
-The site symlinks four plugins from a shared `uw-mark/` directory. **23 of the 24 custom blocks now
-have functional tests and snapshots.**
+The site symlinks four plugins from a shared `uw-mark/` directory. **Every in-scope block has
+functional tests and snapshots** — 23 of 24, with the 24th deliberately out of scope (see below).
 
-**Coverage key:** ✅ functional tests + snapshots · ⚠️ covered with caveats · ⛔ blocked
+**Coverage key:** ✅ functional tests + snapshots · ⚠️ covered with caveats · ➖ out of scope
 
 | Plugin | Block | Fixture page | Coverage | Notes |
 |---|---|---|---|---|
@@ -167,7 +167,7 @@ have functional tests and snapshots.**
 | `uw-theme-blocks` | `uw-quote` | `/uw-quote/` | ✅ | pullquote vs blockquote, icon rule, forced font size, citation |
 | `uw-theme-blocks` | `uw-query-featured-post` | `/uw-featured-post/` | ✅ | asserts the regex filter turned `ul`/`li` into `div`/`article` |
 | `uw-theme-blocks` | `uw-today-wisc` | `/today-wisc-edu/` | ⚠️ | renders from a live `events.wisc.edu` feed; content assertions **skip** on upstream outage rather than fail |
-| `uw-theme-blocks` | `group-with-visibility` | — | ⛔ | see [Blocked](#blocked) |
+| `uw-theme-blocks` | `group-with-visibility` | — | ➖ | deprecated compat shim — see below |
 | `uw-people` | `uw-people-listing` | `/uw-people-listing/` + 5 variants | ✅ | client-side hydration, profile links, all colour variants |
 | `uw-people` | `uw-profile-details` | `/staff/*` | ✅ | marker block — comment + template-rendered profile, image alt, mailto |
 | `uw-events-gutenberg` | `uw-events-list` | `/uw-events-list/` | ✅ | list semantics, event links, ISO `datetime`, date badge |
@@ -197,19 +197,22 @@ Not every "block" has a `render.php` with a `wp-block-*` wrapper. Two patterns n
   generic `is-provider-embed-handler` class, so the reliable discriminator is the **iframe src host**,
   not the provider class.
 
-#### Blocked
+#### Deliberately not tested
 
-**`group-with-visibility`** — one block remains untestable. Its filter
-(`filters-and-actions.php:10`) returns an empty string when a `core/group` has `hidden: true`, so
-the only observable behaviour is *absence*. Asserting absence proves nothing unless the content is
-known, and **no page or pattern on the site currently sets `hidden: true`** (verified against all 51
-patterns in the UW Theme MCP knowledge base).
+**`group-with-visibility`** is excluded on purpose. It is not a feature — it is a one-way
+deprecation shim for legacy content:
 
-*To unblock:* a fixture page containing two `core/group` blocks with unique sentinel text —
-one visible, one with the visibility toggle set to hidden. For example a page `/group-visibility/`
-where a visible group contains the text `VISIBLE-GROUP-SENTINEL` and a hidden group contains
-`HIDDEN-GROUP-SENTINEL`. The test then asserts the first string is present and the second is not,
-which fails loudly if the filter ever stops working.
+- The `hidden` attribute is UW's own addition to `core/group`; WordPress Core has no such attribute.
+- The editor control only appears on groups that **already** have `hidden` set, so it is invisible on
+  new content.
+- The toggle can only be switched **off** — `onChange` acts only when the value is `false`, which
+  deletes the attribute and migrates that block to Core's native **Hide blocks** feature.
+- The block ships a warning Notice pointing authors at the Core replacement.
+
+The only frontend behaviour is a PHP filter (`filters-and-actions.php:10`) that suppresses rendering
+of legacy `hidden: true` groups. Testing it would mean testing a custom implementation that is being
+actively retired, and would require authoring throwaway legacy content to do so. Core's own block
+visibility is Core's responsibility, not this suite's.
 
 ### UW Theme 2.0 features
 

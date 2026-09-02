@@ -184,12 +184,10 @@ scope update. Fixture pages already exist in the inventory:
 
 Record both in `CLAUDE.md` under a "Known coverage gaps" heading:
 
-- **`group-with-visibility`** — `filter_hidden_blocks` (`filters-and-actions.php:10-17`) returns `''`
-  when `attrs.hidden` is true. No `render.php`. Asserting *absence* on an existing page proves
-  nothing without a fixture containing known sentinel text inside a hidden group. **Needs a
-  purpose-built page authored on `theme-and-core-testing.test`** before it can be tested honestly.
-  Confirmed by the MCP knowledge base: **zero of the 51 patterns set `"hidden":true`**, so no
-  existing content exercises this filter at all.
+- **`group-with-visibility`** — RESOLVED as out of scope, not blocked. `filter_hidden_blocks`
+  (`filters-and-actions.php:10-17`) suppresses legacy `hidden: true` groups, but the block is a
+  one-way deprecation shim steering authors to WordPress Core's native Hide blocks feature. Zero of
+  the 51 patterns set `"hidden":true`. Not tested by decision.
 - **`uw-today-wisc`** — `render.php` does a server-side `wp_remote_get` against
   `https://events.wisc.edu`, cached in a 30-minute transient. Asserting live event content is
   inherently flaky and network-dependent. `/today-wisc-edu/` is already smoke-covered and
@@ -246,8 +244,11 @@ Corrections found while implementing — each was an assumption that probing dis
   collector now appends `msg.location().url`, which made it possible to allowlist Tableau's
   by-design session tempfile 404s precisely instead of blanket-ignoring 404s.
 
-Remaining blocker: `group-with-visibility` — needs a fixture page with a hidden group containing
-sentinel text. See README "Blocked".
+No remaining blockers. `group-with-visibility` was initially listed as blocked, but on inspection it
+is a deprecated one-way compat shim: its editor control only appears on content that already has the
+legacy `hidden` attribute, the toggle can only be switched off, and doing so deletes the attribute to
+migrate the block to WordPress Core's native Hide blocks feature. Testing a custom implementation
+that is being retired has no value, so it is deliberately out of scope rather than pending a fixture.
 
 ---
 
