@@ -78,23 +78,67 @@ npx playwright test -g "URL hash equals clicked tab"
 
 `utils/env.ts` loads `.env` via dotenv and exposes `hasAdminCreds()`, which returns false for missing or placeholder values (`asdf`, `admin`, `password`, `''`). The auth setup and every admin test **skip gracefully** (not fail) when real credentials are absent — the setup still writes an empty `storageState` so the admin project can load.
 
+### Accessibility soft checks (`utils/a11y.ts`)
+
+`softAxeCheck(page, testInfo, state)` runs Deque's axe engine (`@axe-core/playwright`) against the
+page's **current** state at WCAG 2.0/2.1 A + AA. It **never fails a test** — on a live content site
+most findings are authoring issues, not code regressions, so failing on them would destroy the
+suite's value as a code signal. Instead each violation becomes a test annotation (visible in the
+HTML report) and a record under `.a11y/raw/`.
+
+`global-teardown.ts` consolidates those records into `a11y-report.json` (gitignored) — grouped by
+rule, sorted by impact, with the affected URLs — and prints a top-5 summary at the end of the run.
+
+Call it **last** in a test so a slow scan cannot mask a real assertion failure, and call it once per
+meaningful state (the snapshot spec scans post-interaction states, not just initial load).
+**Do not turn this into a failing assertion.** If you want a hard gate, add a targeted assertion on
+one rule id for one page instead.
+
+### Snapshots (`tests/frontend/blocks/snapshots.spec.ts`)
+
+One spec covers every interactive block at every meaningful state, capturing two kinds per state:
+
+- **ARIA snapshot** (`.aria.yml`) — the accessibility tree. Stable against CSS/font/image churn and
+  readable in review; catches semantic breakage such as a trigger that stops reporting
+  `aria-expanded`. Playwright auto-regexes volatile substrings like dates in alt text.
+- **Pixel screenshot** (`.png`) — scoped to the **block element**, never the full page, so unrelated
+  content edits elsewhere on the fixture page do not invalidate the baseline.
+
+Baselines live in `tests/frontend/blocks/snapshots.spec.ts-snapshots/` and are platform-suffixed
+(`-frontend-darwin`), so a CI runner on Linux will need its own set. Regenerate with
+`npm run update-snapshots`.
+
+Kept separate from the behavioural specs on purpose: a snapshot diff should never obscure which
+behaviour actually broke.
+
 ### Block functional tests (`tests/frontend/blocks/`)
 
 Each interactive block (accordion, tabs, hero-carousel, back-to-top) has a spec targeting a **specific fixture page** on the site (e.g. `/accordion-block/`, `/uw-tabs/`). Every spec:
 
 - Opens with a `beforeEach` that navigates to the page and asserts the block's `[data-wp-interactive="..."]` wrapper exists, failing fast with "plugin may be deactivated" if not.
-- Documents its selectors in a top-of-file comment block ("Selector source of truth verified <date>") — these mirror the plugin's `render.php`/`view.js`. When block markup changes upstream, update both the selectors and that comment.
-  **This convention is manual and unenforced** — nothing fails when the comment goes stale; the spec
-  just times out opaquely. A `utils/selectors.ts` + drift check to replace it is planned (`docs/plan.md`).
+- Imports its selectors from **`utils/selectors.ts`** — never inlines selector strings. Each entry
+  pairs the CSS selector (`.css`) with a literal that must appear in the plugin source, so one
+  definition serves both the browser tests and the drift check.
 - Tests the WordPress Interactivity API behavior: ARIA state (`aria-expanded`, `aria-selected`, `aria-current`), URL hash sync, `sessionStorage` persistence, keyboard nav, and deep-linking.
 
 **Interactivity API gotcha:** navigating to a same-origin URL that only differs by hash does not trigger a full page load, so `data-wp-init` callbacks don't re-fire. Deep-link tests first `goto('/')` (or another page) to force a genuine reload before navigating to `PAGE#hash`. Pages often have multiple instances of the same block sharing hash/tablink values — scope assertions to `.first()`.
 
 #### Selector source of truth
 
-Each spec's selectors trace to specific files in `uw-mark/uw-theme-blocks/`. Read `build/<block>/…`
-to see what the site serves; read `src/<block>/…` to see what a developer edits. Verify they match
-before trusting either.
+`utils/selectors.ts` is the single source of truth. Each `Selector` carries the CSS used against the
+live DOM, a `literal` that must appear in the block's source, and the `block`/`file` it came from.
+
+`tests/frontend/selector-drift.spec.ts` walks every declared selector and asserts two things against
+`PLUGIN_PATH`:
+
+1. the literal is still present in `build/<block>/<file>` — catching upstream markup changes by
+   **name** instead of as an opaque locator timeout in some block spec;
+2. `src/<block>/<file>` is byte-identical to `build/<block>/<file>` — catching the case where someone
+   edited `src/` without running `npm run build`, so the site serves stale markup.
+
+It is a pure filesystem test (never opens a page) and **skips** when `PLUGIN_PATH` is unset, matching
+the credential-gating precedent. Adding a selector to `utils/selectors.ts` automatically adds a
+drift test for it.
 
 | Spec | Markup (classes, ARIA, ids) | Behavior (hash, sessionStorage, keyboard) |
 |---|---|---|

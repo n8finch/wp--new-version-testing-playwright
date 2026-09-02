@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { readInventory } from '../../utils/inventory';
 import { collectConsoleErrors, filterAllowed } from '../../utils/console-errors';
+import { softAxeCheck } from '../../utils/a11y';
 
 const inventory = readInventory();
 
 for (const item of inventory.items) {
-  test(`smoke: ${item.type} ${item.path}`, async ({ page }) => {
+  test(`smoke: ${item.type} ${item.path}`, async ({ page }, testInfo) => {
     const errors = collectConsoleErrors(page);
 
     const response = await page.goto(item.path);
@@ -26,5 +27,9 @@ for (const item of inventory.items) {
     // No unexpected console errors
     const unexpected = filterAllowed(errors);
     expect(unexpected, `Unexpected console errors on ${item.path}`).toEqual([]);
+
+    // Soft a11y pass — annotates and reports, never fails. Runs last so a slow axe scan
+    // cannot mask a real assertion failure above it.
+    await softAxeCheck(page, testInfo, item.path);
   });
 }

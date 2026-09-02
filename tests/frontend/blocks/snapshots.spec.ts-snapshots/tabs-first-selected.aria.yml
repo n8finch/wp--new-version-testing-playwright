@@ -1,0 +1,10 @@
+- tablist:
+  - tab "WiscWeb" [selected]
+  - tab "WiscWeb Office Hours"
+  - tab "UW Theme 2.0"
+- tabpanel "WiscWeb":
+  - paragraph:
+    - text: WiscWeb is a platform for creating and maintaining a UW–Madison branded website. Sites using WiscWeb are built with the new
+    - link "UW Theme 2.0":
+      - /url: https://uwtheme.brand.wisc.edu/
+    - text: and hosted in the cloud for fast performance and high availability. Build out your site in private mode, then schedule an official launch when the site is ready to be public. Our team is here to help you if you get stuck along the way.

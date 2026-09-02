@@ -2,18 +2,18 @@
  * Functional tests for the uw-accordion / uw-accordion-group blocks.
  * Target page: /accordion-block/
  *
- * Selector source of truth verified 2026-07-15:
- *   - Group wrapper:  [data-wp-interactive="uw-accordion-group"]
- *   - Trigger:        button.accordion-trigger   (aria-expanded, aria-controls="sect-<uuid>")
- *   - Body region:    .accordion-body-wrapper[role="region"]  (id="sect-<uuid>")
- *   - Expand all:     button.accordions-expand   (disabled when all open)
- *   - Collapse all:   button.accordions-collapse (disabled when none open; starts disabled)
+ * Selectors: `ACCORDION` in utils/selectors.ts, enforced against the plugin source by
+ * tests/frontend/selector-drift.spec.ts. Do not inline selector strings here.
+ *
+ * Behaviour notes: expand-all is disabled when all are open; collapse-all is disabled when
+ * none are (it starts disabled). Triggers carry aria-expanded and aria-controls="sect-<uuid>".
  *
  * Session storage: keyed by group_uuid; persists isOpen per accordion uuid.
  * URL hash: set to headingSlug when accordion opens; cleared on collapse / expand-all.
  */
 
 import { test, expect } from '@playwright/test';
+import { ACCORDION } from '../../../utils/selectors';
 
 const PAGE = '/accordion-block/';
 
@@ -21,13 +21,13 @@ test.describe('accordion block', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(PAGE);
     // Fail fast if the plugin is not active
-    const groupCount = await page.locator('[data-wp-interactive="uw-accordion-group"]').count();
+    const groupCount = await page.locator(ACCORDION.groupWrapper.css).count();
     expect(groupCount, 'uw-theme-blocks plugin may be deactivated').toBeGreaterThan(0);
   });
 
   test('(a) toggle: first trigger starts collapsed, click opens, click again closes', async ({ page }) => {
-    const group = page.locator('[data-wp-interactive="uw-accordion-group"]').first();
-    const trigger = group.locator('button.accordion-trigger').first();
+    const group = page.locator(ACCORDION.groupWrapper.css).first();
+    const trigger = group.locator(ACCORDION.trigger.css).first();
 
     // Initial state — server-rendered aria-expanded=false
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -52,8 +52,8 @@ test.describe('accordion block', () => {
   });
 
   test('(b) URL hash is set after opening an accordion', async ({ page }) => {
-    const group = page.locator('[data-wp-interactive="uw-accordion-group"]').first();
-    const trigger = group.locator('button.accordion-trigger').first();
+    const group = page.locator(ACCORDION.groupWrapper.css).first();
+    const trigger = group.locator(ACCORDION.trigger.css).first();
 
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -63,8 +63,8 @@ test.describe('accordion block', () => {
   });
 
   test('(c) sessionStorage persists open state across navigation (same tab)', async ({ page }) => {
-    const group = page.locator('[data-wp-interactive="uw-accordion-group"]').first();
-    const trigger = group.locator('button.accordion-trigger').first();
+    const group = page.locator(ACCORDION.groupWrapper.css).first();
+    const trigger = group.locator(ACCORDION.trigger.css).first();
 
     // Open the first accordion
     await trigger.click();
@@ -74,18 +74,18 @@ test.describe('accordion block', () => {
     await page.goto(PAGE);
 
     // The group wrapper and trigger must still exist after reload
-    const group2 = page.locator('[data-wp-interactive="uw-accordion-group"]').first();
-    const trigger2 = group2.locator('button.accordion-trigger').first();
+    const group2 = page.locator(ACCORDION.groupWrapper.css).first();
+    const trigger2 = group2.locator(ACCORDION.trigger.css).first();
 
     // sessionStorage should have restored the open state
     await expect(trigger2).toHaveAttribute('aria-expanded', 'true');
   });
 
   test('(d) expand-all opens all triggers; collapse-all closes all', async ({ page }) => {
-    const group = page.locator('[data-wp-interactive="uw-accordion-group"]').first();
-    const expandBtn = group.locator('button.accordions-expand');
-    const collapseBtn = group.locator('button.accordions-collapse');
-    const triggers = group.locator('button.accordion-trigger');
+    const group = page.locator(ACCORDION.groupWrapper.css).first();
+    const expandBtn = group.locator(ACCORDION.expandAll.css);
+    const collapseBtn = group.locator(ACCORDION.collapseAll.css);
+    const triggers = group.locator(ACCORDION.trigger.css);
 
     // Expand all
     await expandBtn.click();

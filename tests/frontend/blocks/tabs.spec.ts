@@ -2,11 +2,11 @@
  * Functional tests for the uw-tabbed-content block.
  * Target page: /uw-tabs/
  *
- * Selector source of truth verified 2026-07-15:
- *   - Block wrapper:  [data-wp-interactive="uw-tabbed-content"]  (multiple on page; scope to .first())
- *   - Tab buttons:    button.uw-tabs__list-item[role="tab"]
- *                     aria-selected, tabindex, aria-controls="<uuid>-content", data-tablink, class tab-active
- *   - Tab panels:     .uw-tabs__content[role="tabpanel"]  (hidden attribute when not active)
+ * Selectors: `TABS` in utils/selectors.ts, enforced against the plugin source by
+ * tests/frontend/selector-drift.spec.ts. Do not inline selector strings here.
+ *
+ * Behaviour notes: tabs carry aria-selected, tabindex, aria-controls="<uuid>-content",
+ * data-tablink and a tab-active class. Multiple blocks per page — scope to .first().
  *
  * NOTE: All tab panels start with `hidden` in server HTML; the Interactivity API removes it
  * for the active panel on the client. The page has multiple colour-variant tab sets that share
@@ -18,20 +18,21 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { TABS } from '../../../utils/selectors';
 
 const PAGE = '/uw-tabs/';
 
 test.describe('tabbed content block', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(PAGE);
-    const blockCount = await page.locator('[data-wp-interactive="uw-tabbed-content"]').count();
+    const blockCount = await page.locator(TABS.wrapper.css).count();
     expect(blockCount, 'uw-theme-blocks plugin may be deactivated').toBeGreaterThan(0);
   });
 
   test('(a) initial state: first tab selected, one visible panel', async ({ page }) => {
-    const block = page.locator('[data-wp-interactive="uw-tabbed-content"]').first();
-    const tabs = block.locator('button.uw-tabs__list-item[role="tab"]');
-    const panels = block.locator('.uw-tabs__content[role="tabpanel"]');
+    const block = page.locator(TABS.wrapper.css).first();
+    const tabs = block.locator(TABS.tab.css);
+    const panels = block.locator(TABS.panel.css);
 
     const firstTab = tabs.first();
 
@@ -57,8 +58,8 @@ test.describe('tabbed content block', () => {
   });
 
   test('(b) click second tab: selection switches, correct panel becomes visible', async ({ page }) => {
-    const block = page.locator('[data-wp-interactive="uw-tabbed-content"]').first();
-    const tabs = block.locator('button.uw-tabs__list-item[role="tab"]');
+    const block = page.locator(TABS.wrapper.css).first();
+    const tabs = block.locator(TABS.tab.css);
 
     const firstTab = tabs.first();
     const secondTab = tabs.nth(1);
@@ -87,8 +88,8 @@ test.describe('tabbed content block', () => {
   });
 
   test('(c) URL hash equals clicked tab data-tablink', async ({ page }) => {
-    const block = page.locator('[data-wp-interactive="uw-tabbed-content"]').first();
-    const tabs = block.locator('button.uw-tabs__list-item[role="tab"]');
+    const block = page.locator(TABS.wrapper.css).first();
+    const tabs = block.locator(TABS.tab.css);
     const secondTab = tabs.nth(1);
 
     // Read the expected tablink from the DOM before clicking
@@ -103,8 +104,8 @@ test.describe('tabbed content block', () => {
 
   test('(d) deep-link: navigating with hash activates correct tab in first block', async ({ page }) => {
     // Read the second tab's tablink from the already-loaded page
-    const block = page.locator('[data-wp-interactive="uw-tabbed-content"]').first();
-    const tabs = block.locator('button.uw-tabs__list-item[role="tab"]');
+    const block = page.locator(TABS.wrapper.css).first();
+    const tabs = block.locator(TABS.tab.css);
     const secondTab = tabs.nth(1);
     const tabLink = await secondTab.getAttribute('data-tablink');
     expect(tabLink, 'second tab must have data-tablink for deep-link test').toBeTruthy();
@@ -116,8 +117,8 @@ test.describe('tabbed content block', () => {
     await page.goto(`${PAGE}#${tabLink}`);
 
     // Re-scope to the first block after navigation
-    const block2 = page.locator('[data-wp-interactive="uw-tabbed-content"]').first();
-    const tabs2 = block2.locator('button.uw-tabs__list-item[role="tab"]');
+    const block2 = page.locator(TABS.wrapper.css).first();
+    const tabs2 = block2.locator(TABS.tab.css);
 
     // Find tabs in the first block that have this tablink
     const tabCount = await tabs2.count();
@@ -142,8 +143,8 @@ test.describe('tabbed content block', () => {
   });
 
   test('(e) keyboard ArrowRight advances selection to next tab', async ({ page }) => {
-    const block = page.locator('[data-wp-interactive="uw-tabbed-content"]').first();
-    const tabs = block.locator('button.uw-tabs__list-item[role="tab"]');
+    const block = page.locator(TABS.wrapper.css).first();
+    const tabs = block.locator(TABS.tab.css);
     const firstTab = tabs.first();
     const secondTab = tabs.nth(1);
 

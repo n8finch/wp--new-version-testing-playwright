@@ -13,3 +13,7 @@ storageState.json
 
 # Generated content inventory
 .content-inventory.json
+
+# Accessibility soft-check output
+/.a11y/
+/a11y-report.json

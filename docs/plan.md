@@ -102,6 +102,29 @@ Placed under `tests/frontend/` so it needs **no `playwright.config.ts` change** 
 
 ### Phase 1 — uw-theme-blocks (this branch)
 
+> **Grounding from `research-pocs-learning/uw-theme-mcp`** (its `data/blocks.json` +
+> `data/patterns.json` catalog 24 blocks and 51 patterns across the ecosystem). Findings that change
+> the specs below:
+>
+> - **`uw-link` is the most-used block in the ecosystem** — 62 instances across 21 patterns. All
+>   three arrow variants occur in real content (`circle-arrow` default 40x, `plain-arrow` 14x,
+>   `no-arrow` 8x) and `inGroupOfLinks: true` 28x. Raise its priority: a regression here surfaces on
+>   many pages at once.
+> - **`uw-story-slider` `controlOptions` defaults to `'numbers'`, not `'dots'`** — so `.number-control`
+>   is the common path and dot buttons are the exception. Detect the variant from the DOM as planned.
+> - **`group-of-links` `columns` takes 1, 2 (default) and 3** in real patterns — cover more than the default.
+> - **`uw-quote` styles are never set in any pattern** (`className` omitted in both uses). The
+>   `is-style-pullquote` / `is-style-blockquote` variants exist in `block.json` but only appear if
+>   authored directly on `/uw-quote/`. Confirm against the live DOM before writing style-conditional
+>   assertions.
+> - **`uw-query-featured-post` is confirmed present** in 3 patterns ("Featured post with large image /
+>   small image / no image") as a `core/query` namespace variation, matching the `/featured/` and
+>   `/2026/02/06/featured-post-*` fixture content.
+> - **Out of scope, newly visible:** `uw-embed-blocks` contributes 7 more blocks to the ecosystem but
+>   is **not** symlinked into the test site's `wp-content/plugins/`, so it is not installed and cannot
+>   be tested here.
+
+
 Each new spec follows the established shape in `tests/frontend/blocks/`: a `beforeEach` that
 navigates and asserts the wrapper exists with the *"plugin may be deactivated"* message, then
 behavior assertions.
@@ -165,11 +188,37 @@ Record both in `CLAUDE.md` under a "Known coverage gaps" heading:
   when `attrs.hidden` is true. No `render.php`. Asserting *absence* on an existing page proves
   nothing without a fixture containing known sentinel text inside a hidden group. **Needs a
   purpose-built page authored on `theme-and-core-testing.test`** before it can be tested honestly.
+  Confirmed by the MCP knowledge base: **zero of the 51 patterns set `"hidden":true`**, so no
+  existing content exercises this filter at all.
 - **`uw-today-wisc`** — `render.php` does a server-side `wp_remote_get` against
   `https://events.wisc.edu`, cached in a 30-minute transient. Asserting live event content is
   inherently flaky and network-dependent. `/today-wisc-edu/` is already smoke-covered and
   `today.wisc.edu` is already in `CONSOLE_ERROR_ALLOWLIST` (`utils/console-errors.ts:11`). Needs a
   decision on stubbing before a functional spec is worth writing.
+
+---
+
+## Part 4 — Accessibility + snapshots (landed, outside the original plan)
+
+Added at the user's request after Part 2:
+
+- **`utils/a11y.ts`** — `softAxeCheck()` runs axe (WCAG 2.0/2.1 A+AA) against the page's current
+  state. Never fails: violations become test annotations plus records under `.a11y/raw/`.
+- **`global-teardown.ts`** — consolidates those into `a11y-report.json`, grouped by rule and sorted
+  by impact, and prints a top-5 summary. Wired via `globalTeardown` in the config.
+- **Wired into all 47 smoke tests** and into every snapshot state.
+- **`tests/frontend/blocks/snapshots.spec.ts`** — 8 states across the 4 tested blocks, each capturing
+  an ARIA snapshot (`.aria.yml`) and an element-scoped pixel screenshot (`.png`). 16 baselines,
+  verified stable across 3 consecutive runs.
+- **Scripts** — `test:snapshots`, `test:drift`, `update-snapshots`.
+
+Known caveat: axe results are not perfectly deterministic across runs — an `image-alt` finding
+appeared in one run and not the next, most likely lazy-loaded imagery. Treat the report as a triage
+aid, not an exact diff target.
+
+Still open from this part: smoke-page snapshots. ARIA snapshots of all 47 content pages were **not**
+added — full-page trees on a content testbed churn on every content edit, which would train people to
+regenerate baselines blindly. Easy to add if wanted.
 
 ---
 

@@ -1,0 +1,19 @@
+- button "Expand All"
+- text: "|"
+- button "Collapse All" [expanded]
+- region "Accordion group":
+  - heading "Things about birds" [level=2]:
+    - button "Things about birds" [expanded]
+  - region "Things about birds":
+    - paragraph: Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Donec odio. Quisque volutpat mattis eros. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede.
+    - list:
+      - listitem: One
+      - listitem: Two
+      - listitem: Three
+    - heading "Heading 3" [level=3]
+    - paragraph: Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Donec odio. Quisque volutpat mattis eros. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper suscipit posuere a pede.
+    - figure /Mascott Bucky Badger sits on the lap of the “Well Red” Bucky sculpture during the 175th Anniversary Launch Day Celebration at the Memorial Union Terrace during summer on July \d+, \d+\. The event is the start of a year-long demisemiseptcentennial celebration of the July \d+, \d+ creation of the University of Wisconsin\. \(Photo by Althea Dotzour \/ UW–Madison\)/
+  - heading "Things about dogs" [level=2]:
+    - button "Things about dogs"
+  - heading "Things about cats" [level=2]:
+    - button "Things about cats"

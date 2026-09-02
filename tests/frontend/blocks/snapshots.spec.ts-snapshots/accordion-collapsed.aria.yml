@@ -1,0 +1,10 @@
+- button "Expand All"
+- text: "|"
+- button "Collapse All" [disabled]
+- region "Accordion group":
+  - heading "Things about birds" [level=2]:
+    - button "Things about birds"
+  - heading "Things about dogs" [level=2]:
+    - button "Things about dogs"
+  - heading "Things about cats" [level=2]:
+    - button "Things about cats"

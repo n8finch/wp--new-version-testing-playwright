@@ -1,0 +1,6 @@
+- tablist:
+  - tab "WiscWeb"
+  - tab "WiscWeb Office Hours" [selected]
+  - tab "UW Theme 2.0"
+- tabpanel "WiscWeb Office Hours":
+  - paragraph: "Members of the WiscWeb support team offer one-on-one help and assistance via scheduled “Office Hours.” You can review their scheduling options below:"

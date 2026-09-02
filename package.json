@@ -7,6 +7,9 @@
     "test:frontend": "npx playwright test --project=frontend",
     "test:admin": "npx playwright test --project=admin",
     "test:smoke": "npx playwright test --project=frontend tests/frontend/smoke.spec.ts",
+    "test:snapshots": "npx playwright test --project=frontend tests/frontend/blocks/snapshots.spec.ts",
+    "test:drift": "npx playwright test --project=frontend tests/frontend/selector-drift.spec.ts",
+    "update-snapshots": "npx playwright test --project=frontend tests/frontend/blocks/snapshots.spec.ts --update-snapshots",
     "test:headed": "npx playwright test --headed",
     "test:debug": "npx playwright test --debug",
     "test:ui": "npx playwright test --ui",
@@ -18,6 +21,7 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.56.1",
     "@types/node": "^24.10.0"
   },

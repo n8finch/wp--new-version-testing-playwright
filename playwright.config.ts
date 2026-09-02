@@ -3,6 +3,7 @@ import { WP_URL } from './utils/env';
 
 export default defineConfig({
   globalSetup: require.resolve('./global-setup'),
+  globalTeardown: require.resolve('./global-teardown'),
 
   testDir: './tests',
   testMatch: ['tests/setup/**', 'tests/frontend/**', 'tests/admin/**'],
@@ -13,7 +14,16 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
 
   timeout: 30_000,
-  expect: { timeout: 10_000 },
+  expect: {
+    timeout: 10_000,
+    toHaveScreenshot: {
+      // Live content site: allow a little antialiasing/font-rendering noise rather than
+      // chasing single-pixel diffs. Animations off so Interactivity API transitions settle.
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+      scale: 'css',
+    },
+  },
 
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
 

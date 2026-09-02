@@ -1,0 +1,33 @@
+- region "hero carousel":
+  - text: Viewing slide 1 of 4
+  - img "Closeup of purple lilac blossoms"
+  - heading "Make your message bold and unforgettable" [level=2]
+  - paragraph: The UW Hero Carousel lets you display full-width images with text as rotating slides with forward and back controls. It’s most often used at the top of a page (hero area).
+  - link "UW Hero Carousel":
+    - /url: "#"
+  - img "Closeup of purple lilac blossoms"
+  - heading "Make your message bold and unforgettable" [level=2]
+  - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  - link "Call to action link":
+    - /url: "#"
+  - img "Closeup of purple lilac blossoms"
+  - heading "Make your message bold and unforgettable" [level=2]
+  - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  - link "Call to action link":
+    - /url: "#"
+  - img "Closeup of purple lilac blossoms"
+  - heading "Make your message bold and unforgettable" [level=2]
+  - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  - link "Call to action link":
+    - /url: "#"
+  - button "go to previous slide"
+  - list:
+    - listitem:
+      - button "Go to slide 1"
+    - listitem:
+      - button "Go to slide 2"
+    - listitem:
+      - button "Go to slide 3"
+    - listitem:
+      - button "Go to slide 4"
+  - button "go to next slide"
